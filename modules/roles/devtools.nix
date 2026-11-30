@@ -8,6 +8,8 @@ let
   };
 in
 {
+  imports = [ ./context-mode.nix ];
+
   home-manager.users.mike = {
     programs.vscode = {
       enable = true;

@@ -8,6 +8,7 @@ let
     "antigravity-ide"
     "brave"
     "claude-code"
+    "context-mode"
     "github-copilot-cli"
     "goland"
     "rust-rover"
@@ -23,6 +24,7 @@ in {
 
   nixpkgs.overlays = [
     (import ../../overlays/github-copilot-cli.nix)
+    (import ../../overlays/context-mode.nix)
   ];
 
   nixpkgs.config.allowUnfreePredicate = pkg:
