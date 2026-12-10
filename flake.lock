@@ -28,12 +28,12 @@
         "rev": "111b43ba9456b2b51d279177ab9b95d3245171f2",
         "revCount": 48,
         "type": "git",
-        "url": "https://github.com/mikeee/dotfiles.git"
+        "url": "ssh://git@github.com/mikeee/dotfiles.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://github.com/mikeee/dotfiles.git"
+        "url": "ssh://git@github.com/mikeee/dotfiles.git"
       }
     },
     "flake-compat": {

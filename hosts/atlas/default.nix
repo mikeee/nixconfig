@@ -7,6 +7,7 @@
     ../../modules/roles/1password-shell-plugins.nix
     ../../modules/roles/mobile-dev.nix
     ../../modules/roles/user-mike.nix
+    ../../modules/roles/yubikey-github.nix
   ];
 
   networking.hostName = "atlas";

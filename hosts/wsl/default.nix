@@ -50,6 +50,8 @@ in
     SUBSYSTEM=="usb", ENV{ID_DEBUG_APPLIANCE}=="android", MODE="0660", GROUP="adbusers"
   '';
 
+  environment.shellAliases.op = "op.exe";
+
   home-manager.users.mike = {
     home.file.".ssh/github-main.pub".text = ''
       ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFIsG3aYMiSKMkWQko0AW2nzl+khUYgZ5eDyJeWFCFCX

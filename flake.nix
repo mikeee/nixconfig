@@ -10,7 +10,7 @@
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
     dotfiles = {
-      url = "git+https://github.com/mikeee/dotfiles.git?ref=main";
+      url = "git+ssh://git@github.com/mikeee/dotfiles.git?ref=main";
       flake = false;
     };
   };
