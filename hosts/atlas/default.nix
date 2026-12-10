@@ -12,6 +12,7 @@
 
   networking.hostName = "atlas";
   networking.networkmanager.enable = true;
+  hardware.enableRedistributableFirmware = true;
 
   time.timeZone = "Europe/London";
   i18n.defaultLocale = "en_GB.UTF-8";
