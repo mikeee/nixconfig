@@ -19,7 +19,6 @@ nix --extra-experimental-features 'nix-command flakes' build \
 ```
 
 The `tests/build.sh` helper already does this, removes any stale generic `result` link, and writes outputs like `result-vm-x86_64`.
-For hosts that configure Home Manager user `mike`, it also verifies that `~/.config/nvim` is generated as a symlink in Home Manager `home-files`.
 
 ## Applying the Flake
 To apply the flake to a specific host:
@@ -28,6 +27,15 @@ To apply the flake to a specific host:
 nixos-rebuild switch --flake github:mikeee/nixconfig#<host>
 ```
 Replace `<host>` with one of the host names above.
+
+## Fresh Machine
+Every flake input is public, so a fresh machine installs straight from GitHub with no credentials:
+
+```sh
+sudo nixos-install --flake github:mikeee/nixconfig#<host>
+```
+
+The private `mikeee/dotfiles` repo is not a flake input. After the first login, the `dotfiles-sync` user service clones it over SSH to `~/dotfiles` and links `~/.config/nvim` to `~/dotfiles/.config/nvim`. On `atlas`, SSH authenticates with the YubiKey's OpenPGP authentication key through `gpg-agent`: plug the key in at login and enter its PIN when asked. If the key was not plugged in, replug it (this retriggers the sync) or run `systemctl --user start dotfiles-sync`.
 
 ## CI
 Builds and checks are run via GitHub Actions. See `.github/workflows/ci-upstream-nix.yml`.
@@ -43,13 +51,7 @@ Builds and checks are run via GitHub Actions. See `.github/workflows/ci-upstream
 
 ## Neovim Config Source
 
-Neovim config for user `mike` is sourced from `mikeee/dotfiles` at `.config/nvim` via a flake input (`dotfiles`) and linked into `~/.config/nvim` through Home Manager.
-
-If you update the dotfiles ref or add the input for the first time, refresh the lock file with:
-
-```sh
-nix --extra-experimental-features 'nix-command flakes' flake update dotfiles
-```
+Neovim config for user `mike` lives in the private `mikeee/dotfiles` repo at `.config/nvim`. It is cloned to `~/dotfiles` at runtime by the `dotfiles-sync` user service (see Fresh Machine) and `~/.config/nvim` is a symlink to the checkout, so it is editable in place. An existing real `~/.config/nvim` directory is left alone.
 
 ## Local Flake Build & Apply
 

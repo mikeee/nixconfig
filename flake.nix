@@ -9,13 +9,9 @@
     "1password-shell-plugins".url = "github:1Password/shell-plugins";
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
-    dotfiles = {
-      url = "git+ssh://git@github.com/mikeee/dotfiles.git?ref=main";
-      flake = false;
-    };
   };
 
-  outputs = inputs@{ nixpkgs, home-manager, nixos-hardware, nixos-wsl, dotfiles, ... }:
+  outputs = inputs@{ nixpkgs, home-manager, nixos-hardware, nixos-wsl, ... }:
     let
       stateVersion = "25.11";
       stateVersionModule = { ... }: {
@@ -25,7 +21,6 @@
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit dotfiles;
             onepassword-shell-plugins = inputs."1password-shell-plugins";
           };
           modules = [

@@ -59,13 +59,11 @@ jobs:
           echo "Current system: $current_system"
 
           hosts=$(nix eval --raw --no-write-lock-file \
-            --override-input dotfiles path:./stubs/dotfiles \
             --apply 'x: builtins.concatStringsSep " " (builtins.attrNames x)' \
             .#nixosConfigurations)
 
           for host in $hosts; do
             host_system=$(nix eval --raw --no-write-lock-file \
-              --override-input dotfiles path:./stubs/dotfiles \
               ".#nixosConfigurations.${host}.pkgs.stdenv.hostPlatform.system")
 
             if [[ "$host_system" != "$current_system" ]]; then
@@ -75,7 +73,6 @@ jobs:
 
             echo "Evaluating $host..."
             nix eval --raw --no-write-lock-file \
-              --override-input dotfiles path:./stubs/dotfiles \
               ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" > /dev/null
             echo "$host OK"
           done
@@ -93,7 +90,6 @@ jobs:
             . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           fi
           nix build --no-write-lock-file \
-            --override-input dotfiles path:./stubs/dotfiles \
             ".#nixosConfigurations.wsl.config.system.build.toplevel"
       - name: Run macOS eval smoke tests
         if: ${{ matrix.platform == 'macos' }}

@@ -1,20 +1,19 @@
-{ config, lib, pkgs, dotfiles, ... }:
+{ config, lib, pkgs, ... }:
 let
-  cfg = config.roles.user-mike;
-  nvimConfigSource = pkgs.runCommand "nvim-config" { } ''
-    cp -r ${dotfiles}/.config/nvim "$out"
-    chmod -R u+w "$out"
-    rm -f "$out/lazy-lock.json"
+  dotfilesSync = pkgs.writeShellScript "dotfiles-sync" ''
+    export PATH=${lib.makeBinPath [ pkgs.git pkgs.openssh pkgs.coreutils ]}
+    dir="$HOME/dotfiles"
 
-    awk '
-      /require\("lazy"\)\.setup\(\{/ {
-        print
-        print "  lockfile = vim.fn.stdpath(\"state\") .. \"/lazy-lock.json\",";
-        next
-      }
-      { print }
-    ' "$out/lua/config/lazy.lua" > "$out/lua/config/lazy.lua.tmp"
-    mv "$out/lua/config/lazy.lua.tmp" "$out/lua/config/lazy.lua"
+    if [ -d "$dir/.git" ]; then
+      git -C "$dir" pull --ff-only || true
+    else
+      git clone git@github.com:mikeee/dotfiles.git "$dir" || exit 0
+    fi
+
+    mkdir -p "$HOME/.config"
+    if [ ! -e "$HOME/.config/nvim" ] || [ -L "$HOME/.config/nvim" ]; then
+      ln -sfn "$dir/.config/nvim" "$HOME/.config/nvim"
+    fi
   '';
   shellAliases = { };
   gpgInitSnippet = ''
@@ -24,12 +23,6 @@ let
     fi
   '';
 in {
-  options.roles.user-mike.linkDotfilesNvim = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Link the Neovim configuration from the external dotfiles input.";
-  };
-
   config = {
     users.users.mike = {
       isNormalUser = true;
@@ -46,13 +39,19 @@ in {
     home-manager.backupFileExtension = "backup";
     home-manager.users.mike = {
       home.stateVersion = config.system.stateVersion;
-      xdg.configFile."nvim" = lib.mkIf cfg.linkDotfilesNvim {
-        source = nvimConfigSource;
-        recursive = true;
-        force = true;
-      };
       home.packages = with pkgs; [ vim git gcc ];
       home.sessionVariables.EDITOR = "vim";
+      systemd.user.services.dotfiles-sync = {
+        Unit = {
+          Description = "Clone or update the private dotfiles repo and link the Neovim config";
+          After = [ "network-online.target" "yubikey-ssh-refresh.service" ];
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${dotfilesSync}";
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
       systemd.user.services.gpg-agent-startup-refresh = {
         Unit = {
           Description = "Refresh gpg-agent startup tty/display for GUI pinentry";
@@ -95,9 +94,6 @@ in {
       programs.neovim = {
         enable = true;
         extraPackages = with pkgs; [ unzip wget ];
-        initLua = lib.optionalString (!cfg.linkDotfilesNvim) ''
-          require("lazy").setup({})
-        '';
         plugins = [ pkgs.vimPlugins.lazy-nvim ];
         withRuby = false;
         withPython3 = false;

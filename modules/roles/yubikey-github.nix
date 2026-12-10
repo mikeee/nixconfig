@@ -30,10 +30,14 @@ let
   '';
 in
 {
-  services.pcscd.enable = true;
   hardware.gpgSmartcards.enable = true;
 
   programs.gnupg.agent.enableSSHSupport = true;
+
+  programs.ssh.knownHosts."github.com" = {
+    hostNames = [ "github.com" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+  };
 
   systemd.user.services.yubikey-ssh-refresh = {
     description = "Expose the YubiKey OpenPGP authentication key to gpg-agent and ssh";
@@ -41,6 +45,7 @@ in
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${refreshCardKey}";
+      ExecStartPost = "-${pkgs.systemd}/bin/systemctl --user start --no-block dotfiles-sync.service";
     };
   };
 
@@ -49,12 +54,6 @@ in
   '';
 
   home-manager.users.mike = {
-    programs.gpg = {
-      enable = true;
-      # pcscd owns the reader, so scdaemon must not use its own CCID driver
-      scdaemonSettings.disable-ccid = true;
-    };
-
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
