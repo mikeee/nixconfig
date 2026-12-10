@@ -35,6 +35,23 @@
         "type": "github"
       }
     },
+    "goodix53x5-libfprint": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795395359,
+        "narHash": "sha256-zQnWfKIrWXCQ58TfvOWogt0h/a14JIqpc38XQ2KzvXs=",
+        "owner": "seaweeduk",
+        "repo": "goodix53x5-libfprint",
+        "rev": "32e17c417e4c6c296f735e442eaf0dbd0200a7b2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "seaweeduk",
+        "repo": "goodix53x5-libfprint",
+        "rev": "32e17c417e4c6c296f735e442eaf0dbd0200a7b2",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -144,6 +161,7 @@
     "root": {
       "inputs": {
         "1password-shell-plugins": "1password-shell-plugins",
+        "goodix53x5-libfprint": "goodix53x5-libfprint",
         "home-manager": "home-manager",
         "nixos-hardware": "nixos-hardware",
         "nixos-wsl": "nixos-wsl",

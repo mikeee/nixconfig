@@ -8,7 +8,11 @@
     ../../modules/roles/mobile-dev.nix
     ../../modules/roles/user-mike.nix
     ../../modules/roles/yubikey-github.nix
+    ../../modules/roles/goodix-fingerprint.nix
   ];
+
+  hardware.goodix53x5.enable = true;
+  hardware.goodix53x5.allowPskReset = true;
 
   networking.hostName = "atlas";
   networking.networkmanager.enable = true;

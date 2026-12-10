@@ -9,6 +9,10 @@
     "1password-shell-plugins".url = "github:1Password/shell-plugins";
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
+    goodix53x5-libfprint = {
+      url = "github:seaweeduk/goodix53x5-libfprint/32e17c417e4c6c296f735e442eaf0dbd0200a7b2";
+      flake = false;
+    };
   };
 
   outputs = inputs@{ nixpkgs, home-manager, nixos-hardware, nixos-wsl, ... }:
@@ -22,6 +26,7 @@
           inherit system;
           specialArgs = {
             onepassword-shell-plugins = inputs."1password-shell-plugins";
+            goodix53x5-src = inputs.goodix53x5-libfprint;
           };
           modules = [
             home-manager.nixosModules.home-manager
